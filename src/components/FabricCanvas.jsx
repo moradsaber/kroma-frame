@@ -39,6 +39,7 @@ export default function FabricCanvas({
 
     const canvasEl = document.createElement('canvas');
     canvasEl.id = canvasIdRef.current;
+    canvasEl.style.backgroundColor = 'transparent';
     containerRef.current.appendChild(canvasEl);
     canvasRef.current = canvasEl;
 
@@ -58,7 +59,7 @@ export default function FabricCanvas({
       if (canvasRef.current && containerRef.current) {
         try {
           containerRef.current.removeChild(canvasRef.current);
-        } catch (e) {}
+        } catch (e) { }
         canvasRef.current = null;
       }
     };
@@ -79,17 +80,58 @@ export default function FabricCanvas({
 
     if (!frameObj || !screenObj) return;
 
-    const maskRect = new window.fabric.Rect({
-      left: frameObj.left,
-      top: frameObj.top,
-      width: frameObj.width * frameObj.scaleX * 0.90,
-      height: frameObj.height * frameObj.scaleY * 0.95,
-      rx: 45,
-      ry: 45,
-      originX: 'center',
-      originY: 'center',
-      absolutePositioned: true,
-    });
+    let maskRect;
+
+    if (screenBounds) {
+      // Helper to parse percentage strings
+      const parsePercent = (val, total) => {
+        if (typeof val === 'string' && val.endsWith('%')) {
+          return (parseFloat(val) / 100) * total;
+        }
+        return parseFloat(val) || 0;
+      };
+
+      // Calculate dimensions relative to the frame object's scaled size
+      const frameWidth = frameObj.width * frameObj.scaleX;
+      const frameHeight = frameObj.height * frameObj.scaleY;
+
+      const top = parsePercent(screenBounds.top, frameHeight);
+      const left = parsePercent(screenBounds.left, frameWidth);
+      const width = parsePercent(screenBounds.width, frameWidth);
+      const height = parsePercent(screenBounds.height, frameHeight);
+      const radius = parseFloat(screenBounds.radius) || 0;
+
+      // Adjust for frame position (centered)
+      // Frame top-left corner in canvas coordinates:
+      const frameLeft = frameObj.left - (frameWidth / 2);
+      const frameTop = frameObj.top - (frameHeight / 2);
+
+      maskRect = new window.fabric.Rect({
+        left: frameLeft + left + (width / 2),
+        top: frameTop + top + (height / 2),
+        width: width,
+        height: height,
+        rx: radius,
+        ry: radius,
+        originX: 'center',
+        originY: 'center',
+        absolutePositioned: true,
+      });
+
+    } else {
+      // Fallback to previous hardcoded logic
+      maskRect = new window.fabric.Rect({
+        left: frameObj.left,
+        top: frameObj.top,
+        width: frameObj.width * frameObj.scaleX * 0.90,
+        height: frameObj.height * frameObj.scaleY * 0.95,
+        rx: 45,
+        ry: 45,
+        originX: 'center',
+        originY: 'center',
+        absolutePositioned: true,
+      });
+    }
 
     screenObj.set({ clipPath: maskRect });
     canvas.requestRenderAll();
@@ -167,6 +209,6 @@ export default function FabricCanvas({
   }, [frameImage, fabricLoaded, width, height]);
 
   return (
-    <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+    <div ref={containerRef} style={{ width: '100%', height: '100%', background: 'transparent' }} />
   );
 }

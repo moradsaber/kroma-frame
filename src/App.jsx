@@ -151,7 +151,8 @@ function App() {
     watermark.style.cssText = `
       position: absolute;
       bottom: 20px;
-      right: 20px;
+      left: 50%;
+      transform: translateX(-50%);
       font-size: 14px;
       font-weight: 600;
       color: rgba(255, 255, 255, 0.8);
@@ -159,6 +160,7 @@ function App() {
       font-family: 'Inter', sans-serif;
       z-index: 9999;
       pointer-events: none;
+      white-space: nowrap;
     `;
     watermark.textContent = 'Made with ❤️ by Kroma Labs ⚡️';
 
@@ -177,7 +179,7 @@ function App() {
     link.click();
   };
 
-  const MaskedScreen = ({ containerRef, imageSrc, mask, customMask, frameMask, frameImage }) => {
+  const MaskedScreen = ({ containerRef, imageSrc, mask, customMask, frameMask, frameImage, screenBounds }) => {
     const [size, setSize] = useState({ width: 0, height: 0 });
 
     useEffect(() => {
@@ -204,6 +206,7 @@ function App() {
         frameMask={frameMask}
         width={size.width}
         height={size.height}
+        screenBounds={screenBounds}
       />
     );
   };
