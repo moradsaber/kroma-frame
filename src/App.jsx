@@ -4,11 +4,25 @@ import { toPng } from 'html-to-image';
 
 const backgroundOptions = [
   {
-    id: 'nightfall',
-    label: 'Nightfall',
-    swatch: 'linear-gradient(135deg, #1a1d2b 0%, #0d101b 100%)',
+    id: 'chroma-purple',
+    label: 'Chroma Purple',
+    swatch: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
     value:
-      'radial-gradient(120% 120% at 30% 20%, rgba(92, 131, 255, 0.32), transparent 45%), radial-gradient(120% 120% at 75% 70%, rgba(196, 119, 255, 0.18), transparent 50%), #05060b',
+      'radial-gradient(at 0% 0%, rgba(102, 126, 234, 0.4) 0%, transparent 50%), radial-gradient(at 100% 100%, rgba(118, 75, 162, 0.4) 0%, transparent 50%), radial-gradient(at 50% 50%, rgba(138, 93, 170, 0.2) 0%, transparent 70%), #0a0515',
+  },
+  {
+    id: 'cyber-blue',
+    label: 'Cyber Blue',
+    swatch: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+    value:
+      'radial-gradient(at 20% 30%, rgba(79, 172, 254, 0.35) 0%, transparent 50%), radial-gradient(at 80% 70%, rgba(0, 242, 254, 0.35) 0%, transparent 50%), #051923',
+  },
+  {
+    id: 'sunset-glow',
+    label: 'Sunset Glow',
+    swatch: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+    value:
+      'radial-gradient(at 30% 20%, rgba(250, 112, 154, 0.3) 0%, transparent 50%), radial-gradient(at 70% 80%, rgba(254, 225, 64, 0.25) 0%, transparent 50%), #1a0a0f',
   },
   {
     id: 'cotton-candy',
@@ -17,28 +31,17 @@ const backgroundOptions = [
     value: 'linear-gradient(to bottom right, #fbcfe8, #c4b5fd, #a5f3fc)',
   },
   {
-    id: 'deep-space',
-    label: 'Deep Space',
-    swatch: 'linear-gradient(135deg, #312e81 0%, #4c1d95 100%)',
-    value: 'radial-gradient(circle at center, #4c1d95 0%, #1e1b4b 100%)',
-  },
-  {
-    id: 'holographic',
-    label: 'Holographic',
-    swatch: 'linear-gradient(135deg, #d8b4fe 0%, #818cf8 100%)',
-    value: 'linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%)',
-  },
-  {
-    id: 'sunset',
-    label: 'Sunset',
-    swatch: 'linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%)',
-    value: 'linear-gradient(to top, #09203f 0%, #537895 100%)',
+    id: 'ocean-waves',
+    label: 'Ocean Waves',
+    swatch: 'linear-gradient(135deg, #2af598 0%, #009efd 100%)',
+    value:
+      'radial-gradient(at 40% 20%, rgba(42, 245, 152, 0.3) 0%, transparent 50%), radial-gradient(at 80% 80%, rgba(0, 158, 253, 0.3) 0%, transparent 50%), #0a1929',
   },
   {
     id: 'midnight',
     label: 'Midnight',
-    swatch: 'linear-gradient(135deg, #000 0%, #222 100%)',
-    value: '#000',
+    swatch: 'linear-gradient(135deg, #000 0%, #1a0b2e 100%)',
+    value: 'radial-gradient(ellipse at top, #1a0b2e 0%, #0a0515 50%, #000 100%)',
   },
   {
     id: 'transparent',
@@ -77,6 +80,7 @@ function App() {
   const [background, setBackground] = useState(backgroundOptions[0].value);
   const [padding, setPadding] = useState(40);
   const [radius, setRadius] = useState(20);
+  const [frameRadius, setFrameRadius] = useState(54);
   const [scale, setScale] = useState(100);
   const stageRef = useRef(null);
 
@@ -110,7 +114,7 @@ function App() {
     if (frameType === 'phone') {
       if (variant === 'iphone-15-blue') {
         return (
-          <div className="iphone-15">
+          <div className="iphone-15" style={{ borderRadius: `${frameRadius}px` }}>
             <div className="dynamic-island" />
             <div className="screen">{content}</div>
           </div>
@@ -118,7 +122,7 @@ function App() {
       }
       if (variant === 'iphone-15-pink') {
         return (
-          <div className="iphone-15 pink">
+          <div className="iphone-15 pink" style={{ borderRadius: `${frameRadius}px` }}>
             <div className="dynamic-island" />
             <div className="screen">{content}</div>
           </div>
@@ -126,7 +130,7 @@ function App() {
       }
       // Default to Pro
       return (
-        <div className="iphone-15-pro">
+        <div className="iphone-15-pro" style={{ borderRadius: `${frameRadius}px` }}>
           <div className="dynamic-island" />
           <div className="screen">{content}</div>
         </div>
@@ -163,7 +167,7 @@ function App() {
 
     if (frameType === 'clay') {
       return (
-        <div className="clay-phone">
+        <div className="clay-phone" style={{ borderRadius: `${frameRadius}px` }}>
           <div className="screen">{content}</div>
         </div>
       );
@@ -294,10 +298,26 @@ function App() {
             />
           </div>
 
+          {(frameType === 'phone' || frameType === 'clay') && (
+            <div className="control-group">
+              <div className="slider-row">
+                <span className="label">Frame Radius</span>
+                <span>{frameRadius}px</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={frameRadius}
+                onChange={(e) => setFrameRadius(Number(e.target.value))}
+              />
+            </div>
+          )}
+
           {frameType === 'none' && (
             <div className="control-group">
               <div className="slider-row">
-                <span className="label">Radius</span>
+                <span className="label">Frame Radius</span>
                 <span>{radius}px</span>
               </div>
               <input
