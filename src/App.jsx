@@ -61,26 +61,69 @@ const frameTypes = [
 
 const frameVariants = {
   phone: [
-    { id: 'iphone-15-pro', label: 'iPhone 15 Pro' },
-    { id: 'iphone-15-blue', label: 'iPhone 15 Blue' },
-    { id: 'iphone-15-pink', label: 'iPhone 15 Pink' },
+    {
+      id: 'iphone-15-pro-black',
+      label: 'iPhone 15 Pro Black',
+      image: '/frames/iphone/iphone-15-pro-black.png',
+      screen: { top: '2.8%', left: '3.5%', width: '93%', height: '94.5%', radius: '38px' },
+    },
+    {
+      id: 'iphone-15-pro-blue',
+      label: 'iPhone 15 Pro Blue',
+      image: '/frames/iphone/iphone-15-pro-blue.png',
+      screen: { top: '2.8%', left: '3.5%', width: '93%', height: '94.5%', radius: '38px' },
+    },
+    {
+      id: 'iphone-15-pro-natural',
+      label: 'iPhone 15 Pro Natural',
+      image: '/frames/iphone/iphone-15-pro-natural.png',
+      screen: { top: '2.8%', left: '3.5%', width: '93%', height: '94.5%', radius: '38px' },
+    },
+    {
+      id: 'iphone-16-black',
+      label: 'iPhone 16 Black',
+      image: '/frames/iphone/iphone-16-black.png',
+      screen: { top: '2.5%', left: '3.2%', width: '93.5%', height: '95%', radius: '42px' },
+    },
+    {
+      id: 'iphone-16-pink',
+      label: 'iPhone 16 Pink',
+      image: '/frames/iphone/iphone-16-pink.png',
+      screen: { top: '2.5%', left: '3.2%', width: '93.5%', height: '95%', radius: '42px' },
+    },
   ],
   laptop: [
-    { id: 'macbook-pro', label: 'MacBook Pro' },
-    { id: 'macbook-air', label: 'MacBook Air' },
+    {
+      id: 'macbook-pro-14',
+      label: 'MacBook Pro 14"',
+      image: '/frames/macbook/macbook-pro-14.png',
+      screen: { top: '4.5%', left: '11.5%', width: '77%', height: '82%', radius: '8px' },
+    },
+    {
+      id: 'macbook-air-13',
+      label: 'MacBook Air 13"',
+      image: '/frames/macbook/macbook-air-13.png',
+      screen: { top: '4.8%', left: '12%', width: '76%', height: '81.5%', radius: '6px' },
+    },
   ],
-  clay: [{ id: 'clay-phone', label: 'Clay Phone' }],
+  clay: [
+    {
+      id: 'clay-phone',
+      label: 'Clay Phone',
+      image: '/frames/clay-phone.png',
+      screen: { top: '5%', left: '5.5%', width: '89%', height: '90%', radius: '32px' },
+    },
+  ],
   none: [],
 };
 
 function App() {
   const [image, setImage] = useState(null);
   const [frameType, setFrameType] = useState('phone');
-  const [variant, setVariant] = useState('iphone-15-pro');
+  const [variant, setVariant] = useState('iphone-15-pro-black');
   const [background, setBackground] = useState(backgroundOptions[0].value);
   const [padding, setPadding] = useState(40);
   const [radius, setRadius] = useState(20);
-  const [frameRadius, setFrameRadius] = useState(54);
   const [scale, setScale] = useState(100);
   const stageRef = useRef(null);
 
@@ -111,78 +154,41 @@ function App() {
       </div>
     );
 
-    if (frameType === 'phone') {
-      if (variant === 'iphone-15-blue') {
-        return (
-          <div className="iphone-15" style={{ borderRadius: `${frameRadius}px` }}>
-            <div className="dynamic-island" />
-            <div className="screen">{content}</div>
-          </div>
-        );
-      }
-      if (variant === 'iphone-15-pink') {
-        return (
-          <div className="iphone-15 pink" style={{ borderRadius: `${frameRadius}px` }}>
-            <div className="dynamic-island" />
-            <div className="screen">{content}</div>
-          </div>
-        );
-      }
-      // Default to Pro
+    if (frameType === 'none') {
       return (
-        <div className="iphone-15-pro" style={{ borderRadius: `${frameRadius}px` }}>
-          <div className="dynamic-island" />
-          <div className="screen">{content}</div>
+        <div
+          className="no-frame"
+          style={{
+            borderRadius: radius,
+            width: 'min(800px, 100%)',
+            aspectRatio: '16/10',
+          }}
+        >
+          {content}
         </div>
       );
     }
 
-    if (frameType === 'laptop') {
-      if (variant === 'macbook-air') {
-        return (
-          <div className="macbook-air">
-            <div className="macbook-lid">
-              <div className="macbook-screen-container">
-                <div className="macbook-notch" />
-                {content}
-              </div>
-            </div>
-            <div className="macbook-base" />
-          </div>
-        );
-      }
-      // Default to Pro
-      return (
-        <div className="macbook-pro">
-          <div className="macbook-lid">
-            <div className="macbook-screen-container">
-              <div className="macbook-notch" />
-              {content}
-            </div>
-          </div>
-          <div className="macbook-base" />
-        </div>
-      );
-    }
+    const currentVariant = frameVariants[frameType]?.find((v) => v.id === variant);
+    if (!currentVariant) return null;
 
-    if (frameType === 'clay') {
-      return (
-        <div className="clay-phone" style={{ borderRadius: `${frameRadius}px` }}>
-          <div className="screen">{content}</div>
-        </div>
-      );
-    }
+    const { image: frameImage, screen } = currentVariant;
 
     return (
-      <div
-        className="no-frame"
-        style={{
-          borderRadius: radius,
-          width: 'min(800px, 100%)',
-          aspectRatio: '16/10',
-        }}
-      >
-        {content}
+      <div className="frame-container">
+        <img src={frameImage} alt={currentVariant.label} className="frame-image" />
+        <div
+          className="frame-screen"
+          style={{
+            top: screen.top,
+            left: screen.left,
+            width: screen.width,
+            height: screen.height,
+            borderRadius: screen.radius,
+          }}
+        >
+          {content}
+        </div>
       </div>
     );
   };
@@ -298,21 +304,7 @@ function App() {
             />
           </div>
 
-          {(frameType === 'phone' || frameType === 'clay') && (
-            <div className="control-group">
-              <div className="slider-row">
-                <span className="label">Frame Radius</span>
-                <span>{frameRadius}px</span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={frameRadius}
-                onChange={(e) => setFrameRadius(Number(e.target.value))}
-              />
-            </div>
-          )}
+
 
           {frameType === 'none' && (
             <div className="control-group">
