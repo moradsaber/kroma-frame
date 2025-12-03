@@ -45,7 +45,7 @@ export default function FabricCanvas({
     const canvas = new window.fabric.Canvas(canvasEl, {
       preserveObjectStacking: true,
       selection: false,
-      backgroundColor: '#0f172a',
+      backgroundColor: 'transparent',
     });
 
     fabricRef.current = canvas;
@@ -68,6 +68,8 @@ export default function FabricCanvas({
   useEffect(() => {
     if (!fabricRef.current || !fabricLoaded || !width || !height) return;
     fabricRef.current.setDimensions({ width, height });
+    fabricRef.current.backgroundColor = 'transparent';
+    fabricRef.current.renderAll();
   }, [fabricLoaded, width, height]);
 
   // Fonction pour mettre à jour le masque (comme dans le code Gemini)

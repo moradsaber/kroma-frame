@@ -61,9 +61,6 @@ const frameTypes = [
   { id: 'phone', label: 'Phone', icon: Smartphone },
   { id: 'android', label: 'Android', icon: Smartphone },
   { id: 'tablet', label: 'Tablet', icon: Tablet },
-  { id: 'laptop', label: 'Laptop', icon: Laptop },
-  { id: 'clay', label: 'Clay', icon: Layers },
-  { id: 'none', label: 'None', icon: Monitor },
 ];
 
 function App() {
@@ -148,7 +145,32 @@ function App() {
 
   const handleExport = async () => {
     if (!stageRef.current) return;
+
+    // Create watermark element
+    const watermark = document.createElement('div');
+    watermark.style.cssText = `
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.8);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      font-family: 'Inter', sans-serif;
+      z-index: 9999;
+      pointer-events: none;
+    `;
+    watermark.textContent = 'Made with ❤️ by Kroma Labs ⚡️';
+
+    // Append temporarily
+    stageRef.current.appendChild(watermark);
+
+    // Export with watermark
     const dataUrl = await toPng(stageRef.current, { cacheBust: true, pixelRatio: 2 });
+
+    // Remove watermark
+    stageRef.current.removeChild(watermark);
+
     const link = document.createElement('a');
     link.download = 'kroma-export.png';
     link.href = dataUrl;
@@ -390,6 +412,15 @@ function App() {
             <Download size={18} />
             Export PNG
           </button>
+          <div style={{
+            textAlign: 'center',
+            marginTop: '16px',
+            fontSize: '12px',
+            color: 'var(--muted)',
+            fontWeight: '500'
+          }}>
+            Made with ❤️ by Kroma Labs ⚡️
+          </div>
         </footer>
       </aside>
 
