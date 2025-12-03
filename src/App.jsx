@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Download, Laptop, Monitor, Smartphone, Upload, Box, Palette, Layers } from 'lucide-react';
+import { Download, Laptop, Monitor, Smartphone, Upload, Box, Palette, Layers, Tablet } from 'lucide-react';
 import { toPng } from 'html-to-image';
 
 const backgroundOptions = [
@@ -54,6 +54,8 @@ const backgroundOptions = [
 
 const frameTypes = [
   { id: 'phone', label: 'Phone', icon: Smartphone },
+  { id: 'android', label: 'Android', icon: Smartphone },
+  { id: 'tablet', label: 'Tablet', icon: Tablet },
   { id: 'laptop', label: 'Laptop', icon: Laptop },
   { id: 'clay', label: 'Clay', icon: Layers },
   { id: 'none', label: 'None', icon: Monitor },
@@ -62,34 +64,182 @@ const frameTypes = [
 const frameVariants = {
   phone: [
     {
+      id: 'iphone-14-pro-deep-purple',
+      label: '14 Pro Deep Purple',
+      image: '/frames/iphone/iphone-14-pro-deep-purple.png',
+      screen: { top: '2.5%', left: '3.3%', width: '93.5%', height: '95%', radius: '38px' },
+    },
+    {
+      id: 'iphone-14-pro-space-black',
+      label: '14 Pro Space Black',
+      image: '/frames/iphone/iphone-14-pro-space-black.png',
+      screen: { top: '2.5%', left: '3.3%', width: '93.5%', height: '95%', radius: '38px' },
+    },
+    {
+      id: 'iphone-14-pro-gold',
+      label: '14 Pro Gold',
+      image: '/frames/iphone/iphone-14-pro-gold.png',
+      screen: { top: '2.5%', left: '3.3%', width: '93.5%', height: '95%', radius: '38px' },
+    },
+    {
       id: 'iphone-15-pro-black',
-      label: 'iPhone 15 Pro Black',
+      label: '15 Pro Black',
       image: '/frames/iphone/iphone-15-pro-black.png',
       screen: { top: '2.8%', left: '3.5%', width: '93%', height: '94.5%', radius: '38px' },
     },
     {
       id: 'iphone-15-pro-blue',
-      label: 'iPhone 15 Pro Blue',
+      label: '15 Pro Blue',
       image: '/frames/iphone/iphone-15-pro-blue.png',
       screen: { top: '2.8%', left: '3.5%', width: '93%', height: '94.5%', radius: '38px' },
     },
     {
       id: 'iphone-15-pro-natural',
-      label: 'iPhone 15 Pro Natural',
+      label: '15 Pro Natural',
       image: '/frames/iphone/iphone-15-pro-natural.png',
       screen: { top: '2.8%', left: '3.5%', width: '93%', height: '94.5%', radius: '38px' },
     },
     {
       id: 'iphone-16-black',
-      label: 'iPhone 16 Black',
+      label: '16 Black',
       image: '/frames/iphone/iphone-16-black.png',
       screen: { top: '2.5%', left: '3.2%', width: '93.5%', height: '95%', radius: '42px' },
     },
     {
       id: 'iphone-16-pink',
-      label: 'iPhone 16 Pink',
+      label: '16 Pink',
       image: '/frames/iphone/iphone-16-pink.png',
       screen: { top: '2.5%', left: '3.2%', width: '93.5%', height: '95%', radius: '42px' },
+    },
+    {
+      id: 'iphone-16-plus-teal',
+      label: '16+ Teal',
+      image: '/frames/iphone/iphone-16-plus-teal.png',
+      screen: { top: '2.3%', left: '3%', width: '94%', height: '95.5%', radius: '44px' },
+    },
+    {
+      id: 'iphone-16-plus-ultramarine',
+      label: '16+ Ultramarine',
+      image: '/frames/iphone/iphone-16-plus-ultramarine.png',
+      screen: { top: '2.3%', left: '3%', width: '94%', height: '95.5%', radius: '44px' },
+    },
+    {
+      id: 'iphone-16-plus-white',
+      label: '16+ White',
+      image: '/frames/iphone/iphone-16-plus-white.png',
+      screen: { top: '2.3%', left: '3%', width: '94%', height: '95.5%', radius: '44px' },
+    },
+    {
+      id: 'iphone-16-pro-desert',
+      label: '16 Pro Desert',
+      image: '/frames/iphone/iphone-16-pro-desert.png',
+      screen: { top: '2.6%', left: '3.3%', width: '93.5%', height: '95%', radius: '40px' },
+    },
+    {
+      id: 'iphone-16-pro-white',
+      label: '16 Pro White',
+      image: '/frames/iphone/iphone-16-pro-white.png',
+      screen: { top: '2.6%', left: '3.3%', width: '93.5%', height: '95%', radius: '40px' },
+    },
+    {
+      id: 'iphone-16-pro-max-black',
+      label: '16 Pro Max Black',
+      image: '/frames/iphone/iphone-16-pro-max-black.png',
+      screen: { top: '2.4%', left: '3.1%', width: '93.8%', height: '95.3%', radius: '42px' },
+    },
+    {
+      id: 'iphone-16-pro-max-desert',
+      label: '16 Pro Max Desert',
+      image: '/frames/iphone/iphone-16-pro-max-desert.png',
+      screen: { top: '2.4%', left: '3.1%', width: '93.8%', height: '95.3%', radius: '42px' },
+    },
+    {
+      id: 'iphone-16-pro-max-white',
+      label: '16 Pro Max White',
+      image: '/frames/iphone/iphone-16-pro-max-white.png',
+      screen: { top: '2.4%', left: '3.1%', width: '93.8%', height: '95.3%', radius: '42px' },
+    },
+  ],
+  android: [
+    {
+      id: 'pixel-8-pro-black',
+      label: 'Pixel 8 Pro Black',
+      image: '/frames/android/pixel-8-pro-black.png',
+      screen: { top: '3%', left: '3.8%', width: '92.5%', height: '94%', radius: '36px' },
+    },
+    {
+      id: 'pixel-8-pro-blue',
+      label: 'Pixel 8 Pro Blue',
+      image: '/frames/android/pixel-8-pro-blue.png',
+      screen: { top: '3%', left: '3.8%', width: '92.5%', height: '94%', radius: '36px' },
+    },
+    {
+      id: 'pixel-9-pro-hazel',
+      label: 'Pixel 9 Pro Hazel',
+      image: '/frames/android/pixel-9-pro-hazel.png',
+      screen: { top: '2.5%', left: '3.5%', width: '93%', height: '95%', radius: '40px' },
+    },
+    {
+      id: 'pixel-9-pro-obsidian',
+      label: 'Pixel 9 Pro Obsidian',
+      image: '/frames/android/pixel-9-pro-obsidian.png',
+      screen: { top: '2.5%', left: '3.5%', width: '93%', height: '95%', radius: '40px' },
+    },
+    {
+      id: 'pixel-9-pro-rose',
+      label: 'Pixel 9 Pro Rose',
+      image: '/frames/android/pixel-9-pro-rose.png',
+      screen: { top: '2.5%', left: '3.5%', width: '93%', height: '95%', radius: '40px' },
+    },
+    {
+      id: 'pixel-9-pro-xl-hazel',
+      label: 'Pixel 9 Pro XL Hazel',
+      image: '/frames/android/pixel-9-pro-xl-hazel.png',
+      screen: { top: '2.3%', left: '3.2%', width: '93.5%', height: '95.5%', radius: '42px' },
+    },
+    {
+      id: 'pixel-9-pro-xl-obsidian',
+      label: 'Pixel 9 Pro XL Obsidian',
+      image: '/frames/android/pixel-9-pro-xl-obsidian.png',
+      screen: { top: '2.3%', left: '3.2%', width: '93.5%', height: '95.5%', radius: '42px' },
+    },
+  ],
+  tablet: [
+    {
+      id: 'ipad-pro-11-silver',
+      label: 'iPad Pro 11" Silver',
+      image: '/frames/ipad/ipad-pro-11-silver.png',
+      screen: { top: '4.5%', left: '4%', width: '92%', height: '91%', radius: '18px' },
+    },
+    {
+      id: 'ipad-pro-11-black',
+      label: 'iPad Pro 11" Black',
+      image: '/frames/ipad/ipad-pro-11-black.png',
+      screen: { top: '4.5%', left: '4%', width: '92%', height: '91%', radius: '18px' },
+    },
+    {
+      id: 'ipad-pro-13-silver',
+      label: 'iPad Pro 13" Silver',
+      image: '/frames/ipad/ipad-pro-13-silver.png',
+      screen: { top: '4.2%', left: '3.8%', width: '92.5%', height: '91.5%', radius: '20px' },
+    },
+    {
+      id: 'ipad-pro-13-black',
+      label: 'iPad Pro 13" Black',
+      image: '/frames/ipad/ipad-pro-13-black.png',
+      screen: { top: '4.2%', left: '3.8%', width: '92.5%', height: '91.5%', radius: '20px' },
+    },
+    {
+      id: 'ipad-air-11-blue',
+      label: 'iPad Air 11" Blue',
+      image: '/frames/ipad/ipad-air-11-blue.png',
+      screen: { top: '4.8%', left: '4.2%', width: '91.5%', height: '90.5%', radius: '16px' },
+    },
+    {
+      id: 'ipad-air-11-purple',
+      label: 'iPad Air 11" Purple',
+      image: '/frames/ipad/ipad-air-11-purple.png',
+      screen: { top: '4.8%', left: '4.2%', width: '91.5%', height: '90.5%', radius: '16px' },
     },
   ],
   laptop: [
@@ -120,7 +270,7 @@ const frameVariants = {
 function App() {
   const [image, setImage] = useState(null);
   const [frameType, setFrameType] = useState('phone');
-  const [variant, setVariant] = useState('iphone-15-pro-black');
+  const [variant, setVariant] = useState('iphone-14-pro-deep-purple');
   const [background, setBackground] = useState(backgroundOptions[0].value);
   const [padding, setPadding] = useState(40);
   const [radius, setRadius] = useState(20);
