@@ -1,0 +1,170 @@
+import { useEffect, useRef, useState } from 'react';
+
+// Hook pour charger Fabric.js v5 via CDN
+const useFabric = () => {
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (window.fabric) {
+      setLoaded(true);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js';
+    script.onload = () => setLoaded(true);
+    document.body.appendChild(script);
+  }, []);
+
+  return loaded;
+};
+
+export default function FabricCanvas({
+  imageSrc,
+  frameImage,
+  mask,
+  width,
+  height,
+  screenBounds
+}) {
+  const fabricLoaded = useFabric();
+  const containerRef = useRef(null);
+  const canvasRef = useRef(null);
+  const fabricRef = useRef(null);
+  const canvasIdRef = useRef(`fabric-canvas-${Math.random().toString(36).substr(2, 9)}`);
+
+  // Initialize Fabric canvas
+  useEffect(() => {
+    if (!fabricLoaded || !containerRef.current) return;
+    if (fabricRef.current) return;
+
+    const canvasEl = document.createElement('canvas');
+    canvasEl.id = canvasIdRef.current;
+    containerRef.current.appendChild(canvasEl);
+    canvasRef.current = canvasEl;
+
+    const canvas = new window.fabric.Canvas(canvasEl, {
+      preserveObjectStacking: true,
+      selection: false,
+      backgroundColor: '#0f172a',
+    });
+
+    fabricRef.current = canvas;
+
+    return () => {
+      if (fabricRef.current) {
+        fabricRef.current.dispose();
+        fabricRef.current = null;
+      }
+      if (canvasRef.current && containerRef.current) {
+        try {
+          containerRef.current.removeChild(canvasRef.current);
+        } catch (e) {}
+        canvasRef.current = null;
+      }
+    };
+  }, [fabricLoaded]);
+
+  // Update canvas size
+  useEffect(() => {
+    if (!fabricRef.current || !fabricLoaded || !width || !height) return;
+    fabricRef.current.setDimensions({ width, height });
+  }, [fabricLoaded, width, height]);
+
+  // Fonction pour mettre à jour le masque (comme dans le code Gemini)
+  const updateMask = (frameObj) => {
+    const canvas = fabricRef.current;
+    const screenObj = canvas.getObjects().find(o => o.id === 'screen');
+
+    if (!frameObj || !screenObj) return;
+
+    const maskRect = new window.fabric.Rect({
+      left: frameObj.left,
+      top: frameObj.top,
+      width: frameObj.width * frameObj.scaleX * 0.90,
+      height: frameObj.height * frameObj.scaleY * 0.95,
+      rx: 45,
+      ry: 45,
+      originX: 'center',
+      originY: 'center',
+      absolutePositioned: true,
+    });
+
+    screenObj.set({ clipPath: maskRect });
+    canvas.requestRenderAll();
+  };
+
+  // Load screen image
+  useEffect(() => {
+    const canvas = fabricRef.current;
+    if (!canvas || !fabricLoaded || !imageSrc) return;
+
+    const oldScreen = canvas.getObjects().find(o => o.id === 'screen');
+    if (oldScreen) canvas.remove(oldScreen);
+
+    window.fabric.Image.fromURL(imageSrc, (img) => {
+      img.set({
+        id: 'screen',
+        originX: 'center',
+        originY: 'center',
+        left: canvas.width / 2,
+        top: canvas.height / 2,
+        scaleX: 0.5,
+        scaleY: 0.5,
+        hasControls: true,
+        hasBorders: true,
+        cornerColor: '#6366f1',
+        cornerSize: 10,
+        transparentCorners: false
+      });
+
+      canvas.add(img);
+      img.sendToBack();
+      canvas.setActiveObject(img);
+
+      const frame = canvas.getObjects().find(o => o.id === 'frame');
+      if (frame) updateMask(frame);
+
+      canvas.requestRenderAll();
+    }, { crossOrigin: 'anonymous' });
+  }, [imageSrc, fabricLoaded]);
+
+  // Load frame
+  useEffect(() => {
+    const canvas = fabricRef.current;
+    if (!canvas || !fabricLoaded || !frameImage) return;
+
+    const oldFrame = canvas.getObjects().find(o => o.id === 'frame');
+    if (oldFrame) canvas.remove(oldFrame);
+
+    window.fabric.Image.fromURL(frameImage, (img) => {
+      const scale = Math.min(
+        (canvas.width * 0.85) / img.width,
+        (canvas.height * 0.9) / img.height
+      );
+
+      img.set({
+        id: 'frame',
+        scaleX: scale,
+        scaleY: scale,
+        selectable: false,
+        evented: false, // GHOST FRAME
+        originX: 'center',
+        originY: 'center',
+        left: canvas.width / 2,
+        top: canvas.height / 2
+      });
+
+      canvas.add(img);
+      img.bringToFront();
+
+      const screen = canvas.getObjects().find(o => o.id === 'screen');
+      if (screen) updateMask(img);
+
+      canvas.requestRenderAll();
+    }, { crossOrigin: 'anonymous' });
+  }, [frameImage, fabricLoaded, width, height]);
+
+  return (
+    <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+  );
+}
