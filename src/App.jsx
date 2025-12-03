@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
-import { Download, Laptop, Monitor, Smartphone, Upload, Box, Layers, Tablet } from 'lucide-react';
+import { Download, Laptop, Monitor, Smartphone, Upload, Box, Layers, Tablet, Menu, X } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { detectScreenBounds } from './utils/detectScreen';
 import { frameVariants } from './constants';
@@ -78,6 +78,7 @@ function App() {
   const [isMaskEditorOpen, setIsMaskEditorOpen] = useState(false);
   const [customMask, setCustomMask] = useState(null);
   const [frameMask, setFrameMask] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const stageRef = useRef(null);
   const screenRef = useRef(null);
   const currentVariant = frameVariants[frameType]?.find((v) => v.id === variant);
@@ -143,6 +144,14 @@ function App() {
     }
   }, [frameType, variant, currentVariant]);
 
+  // Force resize event on mount to ensure proper sizing
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 200);
+    return () => clearTimeout(timer);
+  }, []);
+
   const handleExport = async () => {
     if (!stageRef.current) return;
 
@@ -185,17 +194,32 @@ function App() {
     useEffect(() => {
       const el = containerRef?.current;
       if (!el) return undefined;
+
       const update = () => {
         const rect = el.getBoundingClientRect();
         setSize({ width: rect.width, height: rect.height });
       };
+
+      // Force initial update after a small delay to ensure DOM is ready
+      const timeoutId = setTimeout(update, 100);
       update();
+
       const ro = new ResizeObserver(update);
       ro.observe(el);
-      return () => ro.disconnect();
+
+      return () => {
+        clearTimeout(timeoutId);
+        ro.disconnect();
+      };
     }, [containerRef]);
 
-    if (!size.width || !size.height) return null;
+    if (!size.width || !size.height) {
+      return (
+        <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ color: 'rgba(255,255,255,0.3)' }}>Loading...</span>
+        </div>
+      );
+    }
 
     return (
       <FabricCanvas
@@ -256,8 +280,25 @@ function App() {
 
   return (
     <div className="page">
+      {/* Mobile Menu Toggle */}
+      <button
+        className="mobile-menu-toggle"
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        aria-label="Toggle menu"
+      >
+        {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
+      </button>
+
+      {/* Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <header className="sidebar-header">
           <div className="logo-icon">
             <Box size={18} />

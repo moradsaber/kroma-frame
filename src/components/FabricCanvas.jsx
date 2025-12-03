@@ -40,6 +40,7 @@ export default function FabricCanvas({
     const canvasEl = document.createElement('canvas');
     canvasEl.id = canvasIdRef.current;
     canvasEl.style.backgroundColor = 'transparent';
+    canvasEl.style.touchAction = 'none';
     containerRef.current.appendChild(canvasEl);
     canvasRef.current = canvasEl;
 
@@ -47,6 +48,8 @@ export default function FabricCanvas({
       preserveObjectStacking: true,
       selection: false,
       backgroundColor: 'transparent',
+      enableRetinaScaling: true,
+      allowTouchScrolling: false,
     });
 
     fabricRef.current = canvas;
@@ -208,7 +211,15 @@ export default function FabricCanvas({
     }, { crossOrigin: 'anonymous' });
   }, [frameImage, fabricLoaded, width, height]);
 
+  if (!fabricLoaded) {
+    return (
+      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent' }}>
+        <span style={{ color: 'rgba(255,255,255,0.3)', fontSize: '14px' }}>Loading canvas...</span>
+      </div>
+    );
+  }
+
   return (
-    <div ref={containerRef} style={{ width: '100%', height: '100%', background: 'transparent' }} />
+    <div ref={containerRef} style={{ width: '100%', height: '100%', background: 'transparent', minHeight: '300px' }} />
   );
 }
