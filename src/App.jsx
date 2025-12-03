@@ -326,7 +326,6 @@ function App() {
 
     return (
       <div className="frame-container">
-        <img src={frameImage} alt={currentVariant.label} className="frame-image" />
         <div
           className="frame-screen"
           style={{
@@ -339,6 +338,12 @@ function App() {
         >
           {content}
         </div>
+        <img
+          src={frameImage}
+          alt={currentVariant.label}
+          className="frame-image frame-overlay"
+          style={{ pointerEvents: 'none' }}
+        />
       </div>
     );
   };
